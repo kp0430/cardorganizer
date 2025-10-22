@@ -91,19 +91,22 @@ class DatabaseHelper {
         final code = '$valueCode$suitCode';
         final imageUrl = 'https://deckofcardsapi.com/static/img/$code.png';
         
-        String cardName;
-        if (i == 1) {
-          cardName = 'Ace of $suit';
-        } else if (i == 10) {
-          cardName = '10 of $suit';  
-        } else if (i == 11) {
-          cardName = 'Jack of $suit';
-        } else if (i == 12) {
-          cardName = 'Queen of $suit';
-        } else if (i == 13) {
-          cardName = 'King of $suit';
-        } else {
-          cardName = '$i of $suit';  
+       String cardName;
+        switch (i) {
+          case 1:
+            cardName = 'Ace of $suit';
+            break;
+          case 11:
+            cardName = 'Jack of $suit';
+            break;
+          case 12:
+            cardName = 'Queen of $suit';
+            break;
+          case 13:
+            cardName = 'King of $suit';
+            break;
+          default:
+            cardName = '$i of $suit';
         }
 
         final card = CardModel(

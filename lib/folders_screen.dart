@@ -81,6 +81,45 @@ class _FoldersScreenState extends State<FoldersScreen> {
     );
   }
 
+  Future<void> _showCreateFolderDialog() async {
+    final TextEditingController controller = TextEditingController();
+    
+    return showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Create New Folder'),
+          content: TextField(
+            controller: controller,
+            decoration: const InputDecoration(
+              hintText: 'Enter folder name',
+              border: OutlineInputBorder(),
+            ),
+          ),
+          actions: <Widget>[
+            TextButton(
+              child: const Text('Cancel'),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+            ),
+            TextButton(
+              child: const Text('Create'),
+              onPressed: () async {
+                if (controller.text.trim().isNotEmpty) {
+                  await _folderRepository.createFolder(controller.text.trim());
+                  _fetchFolders();
+                  Navigator.of(context).pop();
+                }
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
@@ -96,6 +135,11 @@ class _FoldersScreenState extends State<FoldersScreen> {
         title: const Text('Card Organizer Folders'),
         backgroundColor: Colors.blue,
         foregroundColor: Colors.white,
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: _showCreateFolderDialog,
+        backgroundColor: Colors.blue,
+        child: const Icon(Icons.add, color: Colors.white),
       ),
       body: Column(
         children: [
