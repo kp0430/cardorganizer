@@ -76,6 +76,7 @@ class DatabaseHelper {
 
 final values = {
   1: 'A',
+  10: '0',
   11: 'J',
   12: 'Q',
   13: 'K',
