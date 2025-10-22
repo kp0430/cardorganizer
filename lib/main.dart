@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
 import 'folders_screen.dart'; 
+import 'database_helper.dart'; 
 
 void main() {
+
   WidgetsFlutterBinding.ensureInitialized(); 
   
+ 
+  DatabaseHelper().database; 
+
   runApp(const CardOrganizerApp());
 }
 

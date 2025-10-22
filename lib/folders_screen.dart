@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'folder.dart';
 import 'folder_repository.dart';
+import 'cards_screen.dart';
 
 class FoldersScreen extends StatefulWidget {
   const FoldersScreen({super.key});
@@ -68,24 +69,45 @@ class _FoldersScreenState extends State<FoldersScreen> {
     );
   }
 
+  void _navigateToCardsScreen(Folder folder) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => CardsScreen(
+          folderId: folder.id!,
+          folderName: folder.name,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
     }
 
     final hasWarning = _folders.any((f) => f.cardCount < 3);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Card Organizer Folders')),
+      appBar: AppBar(
+        title: const Text('Card Organizer Folders'),
+        backgroundColor: Colors.blue,
+        foregroundColor: Colors.white,
+      ),
       body: Column(
         children: [
           if (hasWarning)
-            const Padding(
-              padding: EdgeInsets.all(8.0),
-              child: Text(
+            Container(
+              width: double.infinity,
+              color: Colors.orange.shade100,
+              padding: const EdgeInsets.all(12.0),
+              child: const Text(
                 'Warning: Some folders have fewer than 3 cards.',
                 style: TextStyle(color: Colors.orange, fontWeight: FontWeight.bold),
+                textAlign: TextAlign.center,
               ),
             ),
           Expanded(
@@ -107,6 +129,7 @@ class _FoldersScreenState extends State<FoldersScreen> {
                     children: [
                       InkWell(
                         onTap: () {
+                          _navigateToCardsScreen(folder);
                         },
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
@@ -120,8 +143,19 @@ class _FoldersScreenState extends State<FoldersScreen> {
                                   )
                                 : const Icon(Icons.folder, size: 80, color: Colors.blue),
                             const SizedBox(height: 8),
-                            Text(folder.name, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                            Text('${folder.cardCount} Cards', style: TextStyle(color: folder.cardCount < 3 ? Colors.red : Colors.green)),
+                            Text(
+                              folder.name, 
+                              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              '${folder.cardCount} Cards', 
+                              style: TextStyle(
+                                color: folder.cardCount < 3 ? Colors.red : Colors.green,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
                           ],
                         ),
                       ),

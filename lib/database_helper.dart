@@ -27,10 +27,10 @@ class DatabaseHelper {
     );
   }
 
-  void _onCreate(Database db, int version) async {
+  Future<void> _onCreate(Database db, int version) async {
     await db.execute('''
       CREATE TABLE folders(
-        id INTEGER PRIMARY KEY,
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
         name TEXT,
         previewImage TEXT,
         createdAt TEXT
@@ -39,7 +39,7 @@ class DatabaseHelper {
 
     await db.execute('''
       CREATE TABLE cards(
-        id INTEGER PRIMARY KEY,
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
         name TEXT,
         suit TEXT,
         imageUrl TEXT,
@@ -55,11 +55,11 @@ class DatabaseHelper {
       Folder(name: 'Diamonds', createdAt: DateTime.now()),
       Folder(name: 'Clubs', createdAt: DateTime.now()),
     ];
+    
     for (var folder in foldersToInsert) {
       await db.insert('folders', folder.toMap());
     }
-
-  /* Using the deck of cards api, the deck of cards has a pattern where 
+    /* Using the deck of cards api, the deck of cards has a pattern where 
   A = 1, 2-9 are numbers,
    0 is 10, and J , Q, K 
   are represented as J Q K respectively.
@@ -67,40 +67,55 @@ class DatabaseHelper {
   THE URLS can be accesed via ...img/AH.png (ace of hearts)
                               ...img/2S.png (2 of spade) and so on
   */
+
     final suits = {
-  'Hearts': 'H',
-  'Spades': 'S',
-  'Diamonds': 'D',
-  'Clubs': 'C',
-};
+      'Hearts': 'H',
+      'Spades': 'S',
+      'Diamonds': 'D',
+      'Clubs': 'C',
+    };
 
-final values = {
-  1: 'A',
-  10: '0',
-  11: 'J',
-  12: 'Q',
-  13: 'K',
-};
+    final values = {
+      1: 'A',
+      10: '0',
+      11: 'J',
+      12: 'Q',
+      13: 'K',
+    };
 
-for (var suit in suits.keys) {
-  final suitCode = suits[suit]!;
+    for (var suit in suits.keys) {
+      final suitCode = suits[suit]!;
 
-  for (int i = 1; i <= 13; i++) {
-    final valueCode = values[i] ?? i.toString();
-    final code = '$valueCode$suitCode';
-    final imageUrl = 'https://deckofcardsapi.com/static/img/$code.png';
+      for (int i = 1; i <= 13; i++) {
+        final valueCode = values[i] ?? i.toString();
+        final code = '$valueCode$suitCode';
+        final imageUrl = 'https://deckofcardsapi.com/static/img/$code.png';
+        
+        String cardName;
+        if (i == 1) {
+          cardName = 'Ace of $suit';
+        } else if (i == 10) {
+          cardName = '10 of $suit';  
+        } else if (i == 11) {
+          cardName = 'Jack of $suit';
+        } else if (i == 12) {
+          cardName = 'Queen of $suit';
+        } else if (i == 13) {
+          cardName = 'King of $suit';
+        } else {
+          cardName = '$i of $suit';  
+        }
 
-    await db.insert(
-      'cards',
-      CardModel(
-        name: '$i of $suit',
-        suit: suit,
-        imageUrl: imageUrl,
-        folderId: null,
-        createdAt: DateTime.now(),
-      ).toMap(),
-    );
-  }
-}
+        final card = CardModel(
+          name: cardName,
+          suit: suit,
+          imageUrl: imageUrl,
+          folderId: null, 
+          createdAt: DateTime.now(),
+        );
+
+        await db.insert('cards', card.toMap());
+      }
+    }
   }
 }
